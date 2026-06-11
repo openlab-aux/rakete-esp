@@ -73,8 +73,10 @@ while True:
     now = time.monotonic()
 
     if state == STATE_ACTIVE and (now - last_activity) >= INACTIVITY_TIMEOUT:
+        print("Inactivity timeout — sending slideshow activate combo")
         send_combo(*SLIDESHOW_ACTIVATE_COMBO)
         state = STATE_NEEDS_ACTIVATION
+        print("State -> needs_activation")
 
     for i, btn in enumerate(buttons):
         current = btn.value  # True = not pressed (internal pull-up)
@@ -85,13 +87,17 @@ while True:
 
             if not current:  # button pressed
                 if state == STATE_NEEDS_ACTIVATION:
+                    print("Sending game activate combo")
                     send_combo(*GAME_ACTIVATE_COMBO)
                     state = STATE_ACTIVE
+                    print("State -> active")
 
+                print(f"Button {i} pressed -> key {BUTTON_KEYS[i]:#04x}")
                 keyboard.press(BUTTON_KEYS[i])
                 last_activity = now
 
             else:  # button released
+                print(f"Button {i} released")
                 keyboard.release(BUTTON_KEYS[i])
 
     time.sleep(0.005)
